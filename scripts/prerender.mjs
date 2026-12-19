@@ -126,8 +126,11 @@ const sitemapUrls = [];
 for (const route of SEO_ROUTES) {
   // A page switched off in /admin (shop, book) shows only a placeholder,
   // so keep it out of search results and the sitemap while it's off.
+  // Only decide this from real CMS data: if the CMS couldn't be read,
+  // keep the page indexable rather than hide a live page (such as /book,
+  // where the book is sold) by mistake.
   const hidden = Boolean(
-    route.enabledKey && content[route.enabledKey] !== "true",
+    cms && route.enabledKey && content[route.enabledKey] !== "true",
   );
   const noindex = hidden || NOINDEX_PATHS.includes(route.path);
   const canonical = `${SITE_URL}${route.path === "/" ? "/" : route.path}`;

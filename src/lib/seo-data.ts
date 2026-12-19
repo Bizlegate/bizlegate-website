@@ -61,8 +61,9 @@ export const SEO_ROUTES: SeoRoute[] = [
   {
     id: "book",
     path: "/book",
-    title: "Book | Bizlegate",
-    description: "The Bizlegate book.",
+    title: "Be the Outsmarter | The Office Politics Playbook | Bizlegate",
+    description:
+      "Be the Outsmarter: the office politics playbook for the executive who was never taught how power actually works. Buy once and read it online at bizlegate.com/library.",
     enabledKey: "site.bookEnabled",
   },
 ];

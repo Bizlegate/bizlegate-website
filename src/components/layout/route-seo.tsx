@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { useContentGetter } from "@/hooks/use-content.ts";
+import { ContentContext, useContentGetter } from "@/hooks/use-content.ts";
 import {
   NOINDEX_PATHS,
   SEO_ROUTES,
@@ -57,8 +57,18 @@ export default function RouteSeo() {
   const description = route
     ? get(seoKey(route.id, "description"), route.description)
     : get(seoKey(home.id, "description"), home.description);
+  const { content } = useContext(ContentContext);
+  // A page switched off in /admin (shop, book) shows only a placeholder, so
+  // keep it out of search results while it's off. Decided only once the CMS
+  // has loaded, so a page that is on is never marked noindex by mistake.
+  const switchedOff = Boolean(
+    route?.enabledKey &&
+    content !== undefined &&
+    content[route.enabledKey] !== "true",
+  );
   const noindex =
     !route ||
+    switchedOff ||
     NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   useEffect(() => {
