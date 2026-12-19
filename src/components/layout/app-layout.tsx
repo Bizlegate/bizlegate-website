@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./navbar.tsx";
 import Footer from "./footer.tsx";
+import RouteSeo from "./route-seo.tsx";
 
 export default function AppLayout() {
   const { pathname } = useLocation();
@@ -13,6 +14,7 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <RouteSeo />
       <Navbar />
       <main className="flex-1">
         <Outlet />
