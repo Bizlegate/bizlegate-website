@@ -3,6 +3,7 @@ import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { requireAdmin } from "./authz";
+import { MAX, checkLength, enforceFormRateLimit } from "./formGuard";
 import { EN_CHAPTERS, ZH_CHAPTERS, type BookChapter } from "./bookContentData";
 
 // Very forgiving email shape check — same pattern as quiz.ts. Real
@@ -272,6 +273,12 @@ export const submitPurchaseNotice = mutation({
         message: "Please enter a shipping address.",
       });
     }
+    checkLength(email, MAX.email, "Email");
+    checkLength(name, MAX.short, "Name");
+    checkLength(args.note, MAX.long, "Note");
+    checkLength(args.goalDate, MAX.short, "Goal date");
+    checkLength(args.shippingAddress, MAX.address, "Shipping address");
+    await enforceFormRateLimit(ctx, "purchase", email);
 
     const includeWallpaperFields = WALLPAPER_PRODUCTS.has(args.product);
     const includeShipping = PHYSICAL_PRODUCTS.has(args.product);

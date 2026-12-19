@@ -287,4 +287,13 @@ export default defineSchema({
     storageId: v.id("_storage"),
     url: v.string(),
   }).index("by_email_language", ["email", "language"]),
+
+  // Counters for the public forms' spam limits (see convex/formGuard.ts).
+  // One row per (form, sender email) and one per form for the site-wide cap.
+  // Holds only counts and times, never what anyone typed.
+  formRateLimits: defineTable({
+    key: v.string(),
+    windowStart: v.number(),
+    count: v.number(),
+  }).index("by_key", ["key"]),
 });

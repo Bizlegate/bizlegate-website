@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { requireInquiryAccess } from "./authz";
+import { MAX, checkLength, checkList, enforceFormRateLimit } from "./formGuard";
 
 const RESULT_TYPE = v.union(
   v.literal("A"),
@@ -38,6 +39,9 @@ export const submit = mutation({
         message: "Please answer the quiz before submitting.",
       });
     }
+    checkLength(email, MAX.email, "Email");
+    checkList(args.answers, "answers");
+    await enforceFormRateLimit(ctx, "quiz", email);
 
     const id = await ctx.db.insert("quizLeads", {
       email,
