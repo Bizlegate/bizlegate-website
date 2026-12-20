@@ -22,7 +22,10 @@ export default function AppLayout() {
   // show the English page at the English address instead.
   if (lang === "zh" && !zhEnabled) {
     return (
-      <Navigate to={`${localizePath(basePath, "en")}${search}${hash}`} replace />
+      <Navigate
+        to={`${localizePath(basePath, "en")}${search}${hash}`}
+        replace
+      />
     );
   }
 

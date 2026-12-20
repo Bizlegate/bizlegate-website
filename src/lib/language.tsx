@@ -7,11 +7,15 @@ import {
   useMemo,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { HTML_LANG, localizePath, splitLangPath } from "./locale-paths.ts";
+import {
+  HTML_LANG,
+  LANG_STORAGE_KEY,
+  localizePath,
+  readStoredLang,
+  splitLangPath,
+} from "./locale-paths.ts";
 
 export type Lang = "en" | "zh";
-
-const STORAGE_KEY = "bizlegate-lang";
 
 type LanguageContextValue = {
   lang: Lang;
@@ -24,18 +28,6 @@ const LanguageContext = createContext<LanguageContextValue>({
   setLang: () => {},
   toggle: () => {},
 });
-
-/** The language the visitor last chose, saved in this browser. */
-export function readStoredLang(): Lang {
-  if (typeof window === "undefined") return "en";
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "zh") return stored;
-  } catch {
-    // localStorage unavailable (e.g. private browsing) — fall through to default.
-  }
-  return "en";
-}
 
 /**
  * Provides the current site language ("en" | "zh") to the whole app. Must
@@ -67,7 +59,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = HTML_LANG[lang];
     try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // Ignore write failures — language just won't persist this session.
     }
@@ -101,23 +93,4 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext);
-}
-
-/**
- * Runs once in the browser before the app renders. A returning visitor who
- * chose 中文 before the Chinese pages had their own URLs would otherwise
- * land on English when they open an English address (bizlegate.com,
- * a shared link). Send them to the matching /zh-tw/ page instead, as the
- * site behaved before. Search engines keep no saved choice, so they always
- * get the page at the address they asked for.
- */
-export function redirectToSavedLanguage(): void {
-  const { pathname, search, hash } = window.location;
-  const { lang: urlLang, basePath } = splitLangPath(pathname);
-  if (urlLang !== "en" || readStoredLang() !== "zh") return;
-  window.history.replaceState(
-    window.history.state,
-    "",
-    `${localizePath(basePath, "zh")}${search}${hash}`,
-  );
 }

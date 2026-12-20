@@ -14,6 +14,9 @@ import type { Lang } from "./language.tsx";
 
 export const ZH_PREFIX = "/zh-tw";
 
+/** Where the visitor's language choice is saved in their browser. */
+export const LANG_STORAGE_KEY = "bizlegate-lang";
+
 /** Pages that exist in both languages (English path). */
 export const LOCALIZED_PATHS = [
   "/",
@@ -64,4 +67,35 @@ export function localizePath(basePath: string, lang: Lang): string {
   const path = clean(basePath);
   if (lang === "en" || !LOCALIZED_PATHS.includes(path)) return path;
   return path === "/" ? `${ZH_PREFIX}/` : `${ZH_PREFIX}${path}`;
+}
+
+/** The language the visitor last chose, saved in this browser. */
+export function readStoredLang(): Lang {
+  if (typeof window === "undefined") return "en";
+  try {
+    const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === "en" || stored === "zh") return stored;
+  } catch {
+    // localStorage unavailable (e.g. private browsing) — fall through to default.
+  }
+  return "en";
+}
+
+/**
+ * Runs once in the browser before the app renders. A returning visitor who
+ * chose 中文 before the Chinese pages had their own URLs would otherwise
+ * land on English when they open an English address (bizlegate.com, a
+ * shared link). Send them to the matching /zh-tw/ page instead, as the
+ * site behaved before. Search engines keep no saved choice, so they always
+ * get the page at the address they asked for.
+ */
+export function redirectToSavedLanguage(): void {
+  const { pathname, search, hash } = window.location;
+  const { lang: urlLang, basePath } = splitLangPath(pathname);
+  if (urlLang !== "en" || readStoredLang() !== "zh") return;
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${localizePath(basePath, "zh")}${search}${hash}`,
+  );
 }
