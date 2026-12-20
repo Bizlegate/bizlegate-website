@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
-import { useContentText } from "@/hooks/use-content.ts";
+import { useContentText, useLocalizedPath } from "@/hooks/use-content.ts";
 import { useUiText } from "@/lib/ui-strings.ts";
 
 export default function ProcessCta() {
+  const lp = useLocalizedPath();
   const beginInquiryLabel = useUiText("process", "beginYourInquiry");
   const title = useContentText(
     "process.cta.title",
@@ -33,7 +34,7 @@ export default function ProcessCta() {
         </p>
         <div className="mt-8 flex justify-center">
           <Button asChild size="lg">
-            <Link to="/inquire">
+            <Link to={lp("/inquire")}>
               {beginInquiryLabel} <ArrowRight className="size-4" />
             </Link>
           </Button>

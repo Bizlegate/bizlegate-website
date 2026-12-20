@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import { useLanguage } from "@/lib/language.tsx";
 import { ZH_TRANSLATIONS } from "@/lib/zh-translations.ts";
+import { localizePath } from "@/lib/locale-paths.ts";
 
 export type MediaValue = { url: string; type: string };
 
@@ -47,6 +48,17 @@ export function useEffectiveLang(): "en" | "zh" {
   const { lang } = useLanguage();
   const zhEnabled = useZhEnabled();
   return zhEnabled ? lang : "en";
+}
+
+/**
+ * Returns a function that turns an English page path ("/services") into
+ * the link for the language being shown ("/zh-tw/services" on the Chinese
+ * site), so links keep the visitor in their language. Paths that have no
+ * Chinese URL (such as /admin) are returned unchanged.
+ */
+export function useLocalizedPath(): (path: string) => string {
+  const lang = useEffectiveLang();
+  return (path: string) => localizePath(path, lang);
 }
 
 /**

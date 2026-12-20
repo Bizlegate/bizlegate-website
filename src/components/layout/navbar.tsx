@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button.tsx";
 import { useAccess } from "@/hooks/use-access.ts";
 import {
   ContentContext,
+  useLocalizedPath,
   useMediaValue,
   useZhEnabled,
 } from "@/hooks/use-content.ts";
@@ -20,6 +21,7 @@ export default function Navbar() {
   const hasBackendAccess = access === "admin" || access === "staff";
   const logo = useMediaValue(LOGO_KEY, LOGO_DEFAULT);
   const { toggle } = useLanguage();
+  const lp = useLocalizedPath();
   const zhEnabled = useZhEnabled();
   // Added 2026-10-26 — a "Shop" button that links to /book (NOT /shop —
   // the client clarified this explicitly: the scenario she's solving is a
@@ -46,10 +48,10 @@ export default function Navbar() {
   const shopLabel = useUiText("nav", "shop");
 
   const NAV_LINKS = [
-    { to: "/", label: useUiText("nav", "home"), end: true },
-    { to: "/services", label: useUiText("nav", "services"), end: false },
-    { to: "/process", label: useUiText("nav", "process"), end: false },
-    { to: "/inquire", label: useUiText("nav", "inquire"), end: false },
+    { to: lp("/"), label: useUiText("nav", "home"), end: true },
+    { to: lp("/services"), label: useUiText("nav", "services"), end: false },
+    { to: lp("/process"), label: useUiText("nav", "process"), end: false },
+    { to: lp("/inquire"), label: useUiText("nav", "inquire"), end: false },
   ];
   const requestAccessLabel = useUiText("nav", "requestAccess");
   const siteManagerLabel = useUiText("nav", "siteManager");
@@ -61,7 +63,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0A1B2A]/95 backdrop-blur supports-[backdrop-filter]:bg-[#0A1B2A]/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
-          to="/"
+          to={lp("/")}
           className="flex items-center gap-3"
           aria-label="Bizlegate home"
           onClick={() => setOpen(false)}
@@ -101,11 +103,11 @@ export default function Navbar() {
             </NavLink>
           ))}
           <Button asChild size="sm" className="ml-3">
-            <Link to="/inquire">{requestAccessLabel}</Link>
+            <Link to={lp("/inquire")}>{requestAccessLabel}</Link>
           </Button>
           {bookEnabled && (
             <Button asChild size="sm" className="ml-2">
-              <Link to="/book">{shopLabel}</Link>
+              <Link to={lp("/book")}>{shopLabel}</Link>
             </Button>
           )}
           {zhEnabled && (
@@ -180,11 +182,11 @@ export default function Navbar() {
             </NavLink>
           ))}
           <Button asChild className="mt-2 w-full" onClick={() => setOpen(false)}>
-            <Link to="/inquire">{requestAccessLabel}</Link>
+            <Link to={lp("/inquire")}>{requestAccessLabel}</Link>
           </Button>
           {bookEnabled && (
             <Button asChild className="mt-2 w-full" onClick={() => setOpen(false)}>
-              <Link to="/book">{shopLabel}</Link>
+              <Link to={lp("/book")}>{shopLabel}</Link>
             </Button>
           )}
           {hasBackendAccess && (

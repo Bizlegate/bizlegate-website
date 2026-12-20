@@ -1,6 +1,12 @@
 import { useContext, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { ContentContext, useContentGetter } from "@/hooks/use-content.ts";
+import {
+  ContentContext,
+  useContentGetter,
+  useEffectiveLang,
+  useZhEnabled,
+} from "@/hooks/use-content.ts";
+import { HREFLANG, localizePath, splitLangPath } from "@/lib/locale-paths.ts";
 import {
   NOINDEX_PATHS,
   SEO_ROUTES,
@@ -38,6 +44,29 @@ function setCanonical(href: string | null) {
 }
 
 /**
+ * Points search engines from each page to the same page in the other
+ * language (hreflang). Removed where it doesn't apply.
+ */
+function setAlternates(basePath: string | null) {
+  document.head
+    .querySelectorAll('link[rel="alternate"][hreflang]')
+    .forEach((el) => el.remove());
+  if (!basePath) return;
+  const links: [string, string][] = [
+    [HREFLANG.en, localizePath(basePath, "en")],
+    [HREFLANG.zh, localizePath(basePath, "zh")],
+    ["x-default", localizePath(basePath, "en")],
+  ];
+  for (const [hreflang, path] of links) {
+    const el = document.createElement("link");
+    el.setAttribute("rel", "alternate");
+    el.setAttribute("hreflang", hreflang);
+    el.setAttribute("href", `${SITE_URL}${path}`);
+    document.head.appendChild(el);
+  }
+}
+
+/**
  * Keeps the page <title>, meta description, canonical URL and social
  * preview tags in step with the current route, so every page has its own
  * title in search results instead of all sharing the home page's.
@@ -48,8 +77,11 @@ function setCanonical(href: string | null) {
  */
 export default function RouteSeo() {
   const { pathname } = useLocation();
+  const { basePath } = splitLangPath(pathname);
+  const lang = useEffectiveLang();
+  const zhEnabled = useZhEnabled();
   const get = useContentGetter();
-  const route = findSeoRoute(pathname);
+  const route = findSeoRoute(basePath);
   const home = SEO_ROUTES[0];
   const title = route
     ? get(seoKey(route.id, "title"), route.title)
@@ -69,7 +101,7 @@ export default function RouteSeo() {
   const noindex =
     !route ||
     switchedOff ||
-    NOINDEX_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    NOINDEX_PATHS.some((p) => basePath === p || basePath.startsWith(`${p}/`));
 
   useEffect(() => {
     document.title = title;
@@ -78,13 +110,13 @@ export default function RouteSeo() {
     setMeta("property", "og:description", description);
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
-    const url = route
-      ? `${SITE_URL}${route.path === "/" ? "/" : route.path}`
-      : null;
+    const url = route ? `${SITE_URL}${localizePath(route.path, lang)}` : null;
     setCanonical(url);
     if (url) setMeta("property", "og:url", url);
+    setMeta("property", "og:locale", lang === "zh" ? "zh_TW" : "en_US");
     setMeta("name", "robots", noindex ? "noindex" : "index, follow");
-  }, [title, description, route, noindex]);
+    setAlternates(route && !noindex && zhEnabled ? route.path : null);
+  }, [title, description, route, noindex, lang, zhEnabled]);
 
   return null;
 }

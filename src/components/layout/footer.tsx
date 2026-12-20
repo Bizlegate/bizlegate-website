@@ -1,17 +1,22 @@
 import { Link } from "react-router-dom";
-import { useContentText, useMediaValue } from "@/hooks/use-content.ts";
+import {
+  useContentText,
+  useLocalizedPath,
+  useMediaValue,
+} from "@/hooks/use-content.ts";
 import { LOGO_KEY, LOGO_DEFAULT } from "@/lib/branding.ts";
 import { useUiText } from "@/lib/ui-strings.ts";
 
 export default function Footer() {
   const year = new Date().getFullYear();
   const logo = useMediaValue(LOGO_KEY, LOGO_DEFAULT);
+  const lp = useLocalizedPath();
 
   const FOOTER_LINKS = [
-    { to: "/", label: useUiText("nav", "home") },
-    { to: "/services", label: useUiText("nav", "services") },
-    { to: "/process", label: useUiText("nav", "process") },
-    { to: "/inquire", label: useUiText("nav", "inquire") },
+    { to: lp("/"), label: useUiText("nav", "home") },
+    { to: lp("/services"), label: useUiText("nav", "services") },
+    { to: lp("/process"), label: useUiText("nav", "process") },
+    { to: lp("/inquire"), label: useUiText("nav", "inquire") },
   ];
   const navigateLabel = useUiText("footer", "navigate");
   // Admin-editable (unlike the rest of the footer chrome) — see

@@ -6,10 +6,16 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  HTML_LANG,
+  LANG_STORAGE_KEY,
+  localizePath,
+  readStoredLang,
+  splitLangPath,
+} from "./locale-paths.ts";
 
 export type Lang = "en" | "zh";
-
-const STORAGE_KEY = "bizlegate-lang";
 
 type LanguageContextValue = {
   lang: Lang;
@@ -23,40 +29,54 @@ const LanguageContext = createContext<LanguageContextValue>({
   toggle: () => {},
 });
 
-function readInitialLang(): Lang {
-  if (typeof window === "undefined") return "en";
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "zh") return stored;
-  } catch {
-    // localStorage unavailable (e.g. private browsing) — fall through to default.
-  }
-  return "en";
-}
-
 /**
- * Provides the visitor's selected site language ("en" | "zh") to the whole
- * app. Persisted in localStorage so it sticks across page navigations and
- * repeat visits. Defaults to English (the site's original language) rather
- * than auto-detecting the browser locale, so nothing changes for existing
- * visitors until they explicitly switch.
+ * Provides the current site language ("en" | "zh") to the whole app. Must
+ * sit inside the router.
+ *
+ * On the public pages the URL decides the language: /zh-tw/... is Chinese,
+ * the same path without the prefix is English (see locale-paths.ts), so
+ * each language has its own address for search engines. Switching language
+ * there moves to the matching URL in the other language.
+ *
+ * On pages without a language in the URL (/admin, /library) the visitor's
+ * saved choice is used, as before. The choice is saved in localStorage and
+ * follows the last localized page the visitor opened. English stays the
+ * default for first-time visitors (no browser-locale detection).
  */
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readInitialLang);
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const { lang: urlLang, basePath } = splitLangPath(pathname);
+  const [storedLang, setStoredLang] = useState<Lang>(readStoredLang);
+  const lang = urlLang ?? storedLang;
+
+  // Remember the language of the page the visitor is on, so /admin and
+  // their next visit use it too.
+  useEffect(() => {
+    if (urlLang && urlLang !== storedLang) setStoredLang(urlLang);
+  }, [urlLang, storedLang]);
 
   useEffect(() => {
-    document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+    document.documentElement.lang = HTML_LANG[lang];
     try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
+      window.localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
       // Ignore write failures — language just won't persist this session.
     }
   }, [lang]);
 
-  const setLang = useCallback((next: Lang) => setLangState(next), []);
+  const setLang = useCallback(
+    (next: Lang) => {
+      setStoredLang(next);
+      if (urlLang && urlLang !== next) {
+        navigate(`${localizePath(basePath, next)}${search}${hash}`);
+      }
+    },
+    [urlLang, basePath, search, hash, navigate],
+  );
   const toggle = useCallback(
-    () => setLangState((prev) => (prev === "en" ? "zh" : "en")),
-    [],
+    () => setLang(lang === "en" ? "zh" : "en"),
+    [lang, setLang],
   );
 
   const value = useMemo(

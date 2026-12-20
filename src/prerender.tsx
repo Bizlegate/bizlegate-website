@@ -23,6 +23,9 @@ import { TooltipProvider } from "./components/ui/tooltip.tsx";
 import AppRoutes from "./routes.tsx";
 
 export { SEO_ROUTES, NOINDEX_PATHS, SITE_URL, seoKey } from "./lib/seo-data.ts";
+export { HTML_LANG, HREFLANG, localizePath } from "./lib/locale-paths.ts";
+export { ZH_TRANSLATIONS } from "./lib/zh-translations.ts";
+export { ZH_ENABLED_KEY } from "./hooks/use-content.ts";
 
 export function renderPage(
   url: string,
@@ -33,19 +36,19 @@ export function renderPage(
   const client = new ConvexReactClient(convexUrl);
   try {
     return renderToString(
-      <LanguageProvider>
-        <ConvexProvider client={client}>
-          <QueryClientProvider>
-            <TooltipProvider>
-              <ContentContext.Provider value={{ content, media }}>
-                <StaticRouter location={url}>
+      <ConvexProvider client={client}>
+        <QueryClientProvider>
+          <TooltipProvider>
+            <ContentContext.Provider value={{ content, media }}>
+              <StaticRouter location={url}>
+                <LanguageProvider>
                   <AppRoutes />
-                </StaticRouter>
-              </ContentContext.Provider>
-            </TooltipProvider>
-          </QueryClientProvider>
-        </ConvexProvider>
-      </LanguageProvider>,
+                </LanguageProvider>
+              </StaticRouter>
+            </ContentContext.Provider>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </ConvexProvider>,
     );
   } finally {
     void client.close();
