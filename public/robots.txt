@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth/
+Disallow: /library
+
+Sitemap: https://bizlegate.com/sitemap.xml

@@ -14,6 +14,12 @@ on:
   # Lets you manually trigger a redeploy from the Actions tab without
   # needing a new commit (Actions tab -> Deploy to GitHub Pages -> Run workflow).
   workflow_dispatch:
+  # Daily rebuild so the search-engine copy of each page (the prerendered
+  # HTML, see scripts/prerender.mjs) picks up text edited in /admin. Visitors
+  # always see /admin edits right away regardless; this only refreshes what
+  # crawlers read. 18:00 UTC = 02:00 Taipei.
+  schedule:
+    - cron: "0 18 * * *"
 
 permissions:
   contents: read
@@ -53,12 +59,15 @@ jobs:
           VITE_CONVEX_URL: ${{ secrets.VITE_CONVEX_URL }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
 
-      - name: Add SPA fallback (client-side routes like /book, /services)
+      - name: Check SPA fallback (client-side routes like /admin, /library)
         # GitHub Pages has no server-side rewrite rules (unlike Netlify/
-        # Vercel), so a direct link or refresh on a route like bizlegate.com
-        # /book would 404. Serving the same app shell as 404.html lets
-        # React Router take over and render the right page client-side.
-        run: cp dist/index.html dist/404.html
+        # Vercel). `pnpm build` (scripts/prerender.mjs) now writes a real
+        # HTML file for each public page (services.html, process.html, ...)
+        # so they return 200, plus dist/404.html, the untouched app shell
+        # that lets React Router handle every other route. It is no longer
+        # copied from index.html here, because index.html is now the
+        # prerendered home page.
+        run: test -f dist/404.html && test -f dist/services.html
 
       - name: Upload build output
         uses: actions/upload-pages-artifact@v3

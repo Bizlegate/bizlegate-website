@@ -171,4 +171,18 @@ export const ZH_TRANSLATIONS: Record<string, string> = {
   // ---- Footer ----
   "footer.description":
     "頂尖的美台商務出訪規劃服務。為往來美國與台灣的企業高層安排實體參訪洽談，擅長精簡高效的執行，創造務實的舒心體驗。",
+
+  // ---- SEO (browser tab title / search description; editable under /admin > SEO) ----
+  "seo.home.title": "Bizlegate | 美台商務考察與企業參訪團規劃",
+  "seo.home.description":
+    "Bizlegate 為美國企業、政府、學術與新創領袖規劃台灣商務考察與企業參訪團，提供市場進入、企業媒合與在地統籌服務。",
+  "seo.services.title": "台灣商務考察服務 | Bizlegate",
+  "seo.services.description":
+    "Bizlegate 的台灣商務考察服務：市場進入、企業媒合、高階主管行程規劃與在地統籌。",
+  "seo.process.title": "商務參訪怎麼進行 | Bizlegate",
+  "seo.process.description":
+    "從第一次諮詢、行程規劃、在台會面到後續追蹤，一步步說明 Bizlegate 的商務參訪流程。",
+  "seo.inquire.title": "規劃您的台灣商務行程 | 諮詢 | Bizlegate",
+  "seo.inquire.description":
+    "告訴 Bizlegate 您計畫中的台灣商務行程或參訪團，我們會回覆可以怎麼協助您。",
 };

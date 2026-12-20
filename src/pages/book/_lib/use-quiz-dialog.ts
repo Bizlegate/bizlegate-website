@@ -35,5 +35,7 @@ function getSnapshot() {
 }
 
 export function useBookQuizOpen(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot);
+  // Third argument lets the build-time prerender render this page too
+  // (the dialog always starts closed there).
+  return useSyncExternalStore(subscribe, getSnapshot, () => false);
 }
