@@ -1,11 +1,16 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
-import { useContentText, useContentGetter } from "@/hooks/use-content.ts";
+import {
+  useContentText,
+  useContentGetter,
+  useLocalizedPath,
+} from "@/hooks/use-content.ts";
 import { useUiText } from "@/lib/ui-strings.ts";
 import { BENEFITS } from "../_lib/home-data.ts";
 
 export default function LocalGuide() {
+  const lp = useLocalizedPath();
   const get = useContentGetter();
   const seeHowLabel = useUiText("home", "seeHowWeServeYou");
   const eyebrow = useContentText("home.guide.eyebrow", "You Have Me");
@@ -49,7 +54,7 @@ export default function LocalGuide() {
 
         <div className="mt-12 text-center">
           <Button asChild size="lg">
-            <Link to="/services">
+            <Link to={lp("/services")}>
               {seeHowLabel} <ArrowRight className="size-4" />
             </Link>
           </Button>

@@ -2,9 +2,11 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button.tsx";
 import { useUiText } from "@/lib/ui-strings.ts";
+import { useLocalizedPath } from "@/hooks/use-content.ts";
 
 export default function NotFound() {
   const location = useLocation();
+  const lp = useLocalizedPath();
   const title = useUiText("notFound", "title");
   const body = useUiText("notFound", "body");
   const returnHome = useUiText("notFound", "returnHome");
@@ -28,7 +30,7 @@ export default function NotFound() {
         </p>
         <div className="pt-4">
           <Button asChild>
-            <Link to="/">{returnHome}</Link>
+            <Link to={lp("/")}>{returnHome}</Link>
           </Button>
         </div>
       </div>

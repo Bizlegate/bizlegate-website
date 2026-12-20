@@ -10,6 +10,7 @@ import Book from "./pages/book/page.tsx";
 import Library from "./pages/library/page.tsx";
 import Admin from "./pages/admin/page.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import { ZH_PREFIX } from "./lib/locale-paths.ts";
 
 /**
  * The site's route table, shared by the browser app (App.tsx, wrapped in a
@@ -41,6 +42,22 @@ export default function AppRoutes() {
             404. */}
         <Route path="/book" element={<Book />} />
         <Route path="/book-consult" element={<Navigate to="/book" replace />} />
+        {/* The same public pages in Chinese, at their own URLs
+            (bizlegate.com/zh-tw/services, ...). Keep this list in step with
+            the English routes above and LOCALIZED_PATHS in
+            lib/locale-paths.ts. */}
+        <Route path={ZH_PREFIX}>
+          <Route index element={<Index />} />
+          <Route path="services" element={<Services />} />
+          <Route path="process" element={<Process />} />
+          <Route path="inquire" element={<Inquire />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="book" element={<Book />} />
+          <Route
+            path="book-consult"
+            element={<Navigate to={`${ZH_PREFIX}/book`} replace />}
+          />
+        </Route>
         <Route path="/library" element={<Library />} />
         <Route path="/admin" element={<Admin />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

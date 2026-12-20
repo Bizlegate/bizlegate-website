@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
-import { useContentText } from "@/hooks/use-content.ts";
+import { useContentText, useLocalizedPath } from "@/hooks/use-content.ts";
 import { useUiText } from "@/lib/ui-strings.ts";
 
 export default function ServicesCta() {
+  const lp = useLocalizedPath();
   // Reuses the same "Request Access" / "立即諮詢" label already defined for
   // the navbar (UI_STRINGS.nav.requestAccess) rather than inventing a new
   // one — this button was hardcoded in English only before, so it never
@@ -37,7 +38,7 @@ export default function ServicesCta() {
         </p>
         <div className="mt-8 flex justify-center">
           <Button asChild size="lg">
-            <Link to="/inquire">
+            <Link to={lp("/inquire")}>
               {requestAccessLabel} <ArrowRight className="size-4" />
             </Link>
           </Button>

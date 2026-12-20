@@ -5,12 +5,12 @@ import AppRoutes from "./routes.tsx";
 
 export default function App() {
   return (
-    <LanguageProvider>
-      <DefaultProviders>
-        <BrowserRouter>
+    <DefaultProviders>
+      <BrowserRouter>
+        <LanguageProvider>
           <AppRoutes />
-        </BrowserRouter>
-      </DefaultProviders>
-    </LanguageProvider>
+        </LanguageProvider>
+      </BrowserRouter>
+    </DefaultProviders>
   );
 }

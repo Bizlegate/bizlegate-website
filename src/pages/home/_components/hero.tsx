@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
-import { useContentText } from "@/hooks/use-content.ts";
+import { useContentText, useLocalizedPath } from "@/hooks/use-content.ts";
 import { useMediaValue } from "@/hooks/use-content.ts";
 import { useUiText } from "@/lib/ui-strings.ts";
 import { HERO_DEFAULTS } from "../_lib/home-data.ts";
 
 export default function Hero() {
+  const lp = useLocalizedPath();
   const requestAccessLabel = useUiText("nav", "requestAccess");
   const exploreServicesLabel = useUiText("home", "exploreServices");
   const eyebrow = useContentText("home.hero.eyebrow", HERO_DEFAULTS.eyebrow);
@@ -52,12 +53,12 @@ export default function Hero() {
         </p>
         <div className="mt-10 flex flex-wrap gap-4">
           <Button asChild size="lg">
-            <Link to="/inquire">
+            <Link to={lp("/inquire")}>
               {requestAccessLabel} <ArrowRight className="size-4" />
             </Link>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <Link to="/services">{exploreServicesLabel}</Link>
+            <Link to={lp("/services")}>{exploreServicesLabel}</Link>
           </Button>
         </div>
       </div>
