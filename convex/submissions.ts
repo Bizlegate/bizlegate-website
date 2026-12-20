@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import { mutation, query } from "./_generated/server";
 import { requireInquiryAccess } from "./authz";
+import { MAX, checkLength, checkList, enforceFormRateLimit } from "./formGuard";
 
 // Public: submit an intake inquiry. Saves the submission and emails the owner.
 export const submit = mutation({
@@ -32,6 +33,16 @@ export const submit = mutation({
         message: "Please complete all required fields.",
       });
     }
+    checkLength(args.fullName, MAX.short, "Name");
+    checkLength(args.organization, MAX.short, "Organization");
+    checkLength(args.title, MAX.short, "Title");
+    checkLength(args.email, MAX.email, "Email");
+    checkLength(args.linkedinUrl, MAX.url, "LinkedIn URL");
+    checkLength(args.arrivalDate, MAX.short, "Arrival date");
+    checkLength(args.departureDate, MAX.short, "Departure date");
+    checkLength(args.objectives, MAX.long, "Objectives");
+    checkList(args.interests, "interests");
+    await enforceFormRateLimit(ctx, "inquiry", args.email);
 
     const id = await ctx.db.insert("formSubmissions", {
       fullName: args.fullName.trim(),
