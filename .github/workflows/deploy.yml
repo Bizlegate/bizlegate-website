@@ -53,6 +53,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Deploy Convex backend
+        # Pushes the convex/ functions and schema to the production Convex
+        # deployment before the site is built, so backend changes (like the
+        # form spam limits) go live with every merge. Needs the repo secret
+        # CONVEX_DEPLOY_KEY (a production deploy key with the
+        # "deployment:deploy" permission). Without it this step is skipped.
+        # Admin content stored in Convex is data and is not touched by this.
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CONVEX_DEPLOY_KEY" ]; then
+            echo "CONVEX_DEPLOY_KEY is not set; skipping the backend deploy."
+            exit 0
+          fi
+          pnpm exec convex deploy
+
       - name: Build
         run: pnpm build
         env:
