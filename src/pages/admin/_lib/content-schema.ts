@@ -12,6 +12,7 @@ import {
 import { INTEREST_OPTIONS } from "@/pages/inquire/_lib/interests.ts";
 import { LOGO_KEY, LOGO_DEFAULT } from "@/lib/branding.ts";
 import { ZH_TRANSLATIONS } from "@/lib/zh-translations.ts";
+import { SEO_ROUTES, seoKey } from "@/lib/seo-data.ts";
 import {
   BOOK_HERO_DEFAULTS,
   BOOK_VALUE_ITEMS,
@@ -1070,6 +1071,30 @@ export const PAGE_SCHEMAS: PageSchema[] = [
         mediaFields: [],
       },
     ],
+  },
+  {
+    id: "seo",
+    label: "SEO",
+    groups: SEO_ROUTES.map((route) => ({
+      title: `${route.path === "/" ? "Home" : route.path} page`,
+      description:
+        "What search engines and AI tools show for this page: the title (also the browser tab) and the short description under it. Keep titles under about 60 characters and descriptions under about 155.",
+      textFields: [
+        {
+          key: seoKey(route.id, "title"),
+          label: "Search title",
+          kind: "text" as const,
+          fallback: route.title,
+        },
+        {
+          key: seoKey(route.id, "description"),
+          label: "Search description",
+          kind: "textarea" as const,
+          fallback: route.description,
+        },
+      ],
+      mediaFields: [],
+    })),
   },
 ];
 
